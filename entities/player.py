@@ -2,7 +2,6 @@ import pygame
 
 from entities.entity import Entity
 from entities.bullet import Bullet
-
 from core.config import TILE_SIZE
 
 
@@ -19,6 +18,8 @@ class Player(Entity):
 
         self.shoot_cooldown = 0
         self.shoot_delay = 0.35
+
+        self.health = 5
 
     def update(self, dt, scene):
 
@@ -55,14 +56,16 @@ class Player(Entity):
 
     def shoot(self, scene):
 
-        bx = self.rect.centerx
-        by = self.rect.centery
-
-        bullet = Bullet(bx, by, self.direction)
+        bullet = Bullet(
+            self.rect.centerx,
+            self.rect.centery,
+            self.direction,
+            self
+        )
 
         scene.entities.append(bullet)
 
-        scene.services.logger.log("Player fired bullet")
+        scene.services.logger.log("Player fired")
 
     def move(self, dx, dy, scene):
 
@@ -77,6 +80,18 @@ class Player(Entity):
 
         if tilemap.is_blocked(self.rect):
             self.rect.y -= int(dy)
+
+    def damage(self, amount, scene):
+
+        self.health -= amount
+
+        scene.services.logger.log(f"Player hit! HP={self.health}")
+
+        if self.health <= 0:
+
+            self.alive = False
+
+            scene.services.logger.log("Player destroyed")
 
     def draw(self, screen):
 

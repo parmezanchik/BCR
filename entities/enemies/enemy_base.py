@@ -12,6 +12,8 @@ class EnemyBase(Entity):
         self.direction = "left"
         self.color = (200, 70, 70)
 
+        self.health = 2
+
     def try_move(self, dx, dy, scene):
 
         tilemap = scene.tilemap
@@ -29,6 +31,18 @@ class EnemyBase(Entity):
             return False
 
         return True
+
+    def damage(self, amount, scene):
+
+        self.health -= amount
+
+        scene.services.logger.log("Enemy hit")
+
+        if self.health <= 0:
+
+            self.alive = False
+
+            scene.services.logger.log("Enemy destroyed")
 
     def draw(self, screen):
 
