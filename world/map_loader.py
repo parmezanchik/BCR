@@ -1,11 +1,14 @@
 from world.tile import Tile
 
+
 class MapLoader:
 
     @staticmethod
     def load_map(path):
+
         grid = []
         player_spawn = (0, 0)
+        enemy_spawns = []
 
         with open(path, "r") as f:
             lines = [line.rstrip("\n") for line in f]
@@ -23,9 +26,13 @@ class MapLoader:
                     player_spawn = (x, y)
                     row.append(Tile(Tile.EMPTY))
 
+                elif char == "E":
+                    enemy_spawns.append((x, y))
+                    row.append(Tile(Tile.EMPTY))
+
                 else:
                     row.append(Tile(Tile.EMPTY))
 
             grid.append(row)
 
-        return grid, player_spawn
+        return grid, player_spawn, enemy_spawns

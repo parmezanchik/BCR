@@ -7,7 +7,7 @@ class TileMap:
 
     def __init__(self, map_path):
 
-        self.grid, self.player_spawn = MapLoader.load_map(map_path)
+        self.grid, self.player_spawn, self.enemy_spawns = MapLoader.load_map(map_path)
 
         self.height = len(self.grid)
         self.width = len(self.grid[0])

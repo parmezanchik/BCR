@@ -1,0 +1,83 @@
+import pygame
+
+from entities.entity import Entity
+from entities.bullet import Bullet
+
+from core.config import TILE_SIZE
+
+
+class Player(Entity):
+
+    def __init__(self, x, y):
+
+        super().__init__(x, y, TILE_SIZE - 4, TILE_SIZE - 4)
+
+        self.speed = 220
+        self.color = (70, 200, 120)
+
+        self.direction = "up"
+
+        self.shoot_cooldown = 0
+        self.shoot_delay = 0.35
+
+    def update(self, dt, scene):
+
+        inp = scene.services.input.actions
+
+        dx = 0
+        dy = 0
+
+        if inp["left"]:
+            dx -= self.speed * dt
+            self.direction = "left"
+
+        if inp["right"]:
+            dx += self.speed * dt
+            self.direction = "right"
+
+        if inp["up"]:
+            dy -= self.speed * dt
+            self.direction = "up"
+
+        if inp["down"]:
+            dy += self.speed * dt
+            self.direction = "down"
+
+        self.move(dx, dy, scene)
+
+        self.shoot_cooldown -= dt
+
+        if inp["shoot"] and self.shoot_cooldown <= 0:
+
+            self.shoot(scene)
+
+            self.shoot_cooldown = self.shoot_delay
+
+    def shoot(self, scene):
+
+        bx = self.rect.centerx
+        by = self.rect.centery
+
+        bullet = Bullet(bx, by, self.direction)
+
+        scene.entities.append(bullet)
+
+        scene.services.logger.log("Player fired bullet")
+
+    def move(self, dx, dy, scene):
+
+        tilemap = scene.tilemap
+
+        self.rect.x += int(dx)
+
+        if tilemap.is_blocked(self.rect):
+            self.rect.x -= int(dx)
+
+        self.rect.y += int(dy)
+
+        if tilemap.is_blocked(self.rect):
+            self.rect.y -= int(dy)
+
+    def draw(self, screen):
+
+        pygame.draw.rect(screen, self.color, self.rect)

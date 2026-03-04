@@ -1,8 +1,11 @@
 import pygame
 
 from core.scene import Scene
-from core.config import TILE_SIZE
+from entities.enemies.enemy_factory import EnemyFactory
 from world.tilemap import TileMap
+from core.config import TILE_SIZE
+
+from entities.player import Player
 
 
 class GameScene(Scene):
@@ -13,58 +16,44 @@ class GameScene(Scene):
 
         self.font = pygame.font.SysFont(None, 24)
 
-        # Load map
+        # load map
         self.tilemap = TileMap("assets/maps/map01.txt")
 
         spawn_x, spawn_y = self.tilemap.player_spawn
 
-        self.player = pygame.Rect(
+        # create entity list FIRST
+        self.entities = []
+
+        # create player
+        player = Player(
             spawn_x * TILE_SIZE,
-            spawn_y * TILE_SIZE,
-            TILE_SIZE - 4,
-            TILE_SIZE - 4
+            spawn_y * TILE_SIZE
         )
 
-        self.speed = 220
+        self.entities.append(player)
+
+        # spawn enemies
+        for ex, ey in self.tilemap.enemy_spawns:
+            enemy = EnemyFactory.create(
+                "straight",
+                ex * TILE_SIZE,
+                ey * TILE_SIZE
+            )
+
+            self.entities.append(enemy)
 
     def handle_input(self):
-
-        inp = self.services.input.actions
-
-        if inp["shoot"]:
-            self.services.logger.log("Player shoot (stub)")
+        pass
 
     def update(self, dt):
 
-        inp = self.services.input.actions
+        for entity in self.entities:
 
-        dx = 0
-        dy = 0
+            if entity.alive:
+                entity.update(dt, self)
 
-        if inp["left"]:
-            dx -= self.speed * dt
-        if inp["right"]:
-            dx += self.speed * dt
-        if inp["up"]:
-            dy -= self.speed * dt
-        if inp["down"]:
-            dy += self.speed * dt
-
-        self.move(dx, dy)
-
-    def move(self, dx, dy):
-
-        # X movement
-        self.player.x += int(dx)
-
-        if self.tilemap.is_blocked(self.player):
-            self.player.x -= int(dx)
-
-        # Y movement
-        self.player.y += int(dy)
-
-        if self.tilemap.is_blocked(self.player):
-            self.player.y -= int(dy)
+        # remove dead entities
+        self.entities = [e for e in self.entities if e.alive]
 
     def render(self, screen):
 
@@ -72,10 +61,11 @@ class GameScene(Scene):
 
         self.tilemap.draw(screen)
 
-        pygame.draw.rect(screen, (70, 200, 120), self.player)
+        for entity in self.entities:
+            entity.draw(screen)
 
         hud = self.font.render(
-            "TileMap loaded | Arrows/WASD to move",
+            "Entity system active | arrows to move",
             True,
             (220, 220, 220)
         )
